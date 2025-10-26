@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Генератор Писем - Работа с Клиентами</title>
+    <style>
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: rgba(20, 25, 45, 0.7);
+            --bg-input: rgba(30, 35, 55, 0.9);
+            --accent-blue: #4d7cfe;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(148, 163, 184, 0.2);
+            --success-green: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent-cyan);
+        }
+
+        .examples-section {
+            position: relative;
+            min-height: 200px;
+        }
+
+        .example-item {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            transition: opacity 0.5s ease-in-out;
+            pointer-events: none;
+        }
+
+        .example-item.active {
+            opacity: 1;
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .example-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .example-name {
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 1.1rem;
+        }
+
+        .example-badge {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .example-issue {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(77, 124, 254, 0.1);
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 8px;
+        }
+
+        .example-preview {
+            background: var(--bg-input);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(77, 124, 254, 0.2);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .char-counter {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(77, 124, 254, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(77, 124, 254, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .preview-section {
+            background: var(--bg-input);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            min-height: 300px;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .preview-section.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .highlight-empathy {
+            background: rgba(139, 92, 246, 0.2);
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .highlight-personal {
+            background: rgba(6, 182, 212, 0.2);
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .copy-btn {
+            width: auto;
+            padding: 10px 20px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, var(--success-green), var(--accent-cyan));
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Генератор Писем</h1>
+            <p class="subtitle">Эмпатичные ответы для сложных клиентских ситуаций</p>
+        </header>
+
+        <div class="card">
+            <h2>📋 Примеры Писем</h2>
+            <div class="examples-section" id="examplesSection">
+                <!-- Examples will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>✍️ Генератор</h2>
+                <form id="letterForm">
+                    <div class="form-group">
+                        <label for="clientName">Имя клиента</label>
+                        <input 
+                            type="text" 
+                            id="clientName" 
+                            placeholder="Например: Владимир" 
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="clientIssue">Опишите проблему клиента</label>
+                        <textarea 
+                            id="clientIssue" 
+                            placeholder="Например: Клиент требует вывод средств из-за санкций, угрожает chargeback..."
+                            required
+                        ></textarea>
+                        <div class="char-counter" id="charCounter">0 символов</div>
+                    </div>
+                    <button type="submit">Генерировать письмо</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>👁️ Live Preview</h2>
+                <div class="preview-section empty" id="livePreview">
+                    Начните вводить данные для предварительного просмотра...
+                </div>
+                <button class="copy-btn" id="copyBtn" style="display: none;">📋 Копировать текст</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Example scenarios data
+        const examples = [
+            {
+                name: "Владимир К.",
+                issue: "Клиент требует вывод средств из-за санкций, угрожает chargeback",
+                preview: "Понимаю, почему ты так думаешь – санкции действительно усложнили всё. Я сам проходил через похожее в 2022-м, когда все платёжные системы посыпались. Честно говоря, между нами, я видел десятки таких кейсов.\n\nДавай я честно расскажу, что мы можем сделать сейчас. Мне кажется, нам стоит попробовать через альтернативные каналы – есть несколько рабочих путей.\n\nМожет созвонимся сегодня вечером? Я объясню детали.\n\nС уважением и пониманием ситуации,\nАлександр"
+            },
+            {
+                name: "Ирина М.",
+                issue: "Претензия на задержку вывода, подозрение в обмане, недоверие к бирже",
+                preview: "Прочувствую твоё недоверие. Между нами, доверие сейчас – дефицитный товар. Я сам был бы на твоём месте тоже задавал вопросы.\n\nПомню, как в начале СВО все биржи посыпались – прочувствую твою позицию. Честно говоря, я понимаю, почему возникают сомнения.\n\nЯ сам разберусь с этим вопросом лично и верну тебе средства через проверенный канал.\n\nДавай встретимся в Zoom, если удобно – покажу варианты.\n\nВсегда на связи,\nСергей"
+            },
+            {
+                name: "Сергей П.",
+                issue: "Chargeback после блокировки счёта, требует вернуть деньги немедленно",
+                preview: "Честно говоря, я сам видел такие ситуации. Понимаю, почему ты так думаешь после этой истории с возвратом. Мне кажется, это как в 2014-м с Крымом – тогда тоже все платежи встали.\n\nЯ сам поработаю над этим сегодня же. Прочувствую, когда речь о своих кровных – я бы тоже нервничал на твоём месте.\n\nЧестно говоря, между нами, есть несколько путей обхода блокировок.\n\nЕсли хочешь, могу завтра в обед созвониться и всё разложить по полочкам.\n\nС искренним желанием помочь,\nИгорь"
+            },
+            {
+                name: "Наталья В.",
+                issue: "Паника из-за санкций ЕС, хочет срочно забрать все средства",
+                preview: "Понимаю твоё беспокойство насчёт средств. Я сам был бы на твоём месте не меньше обеспокоен. Прочувствую твою ситуацию – санкционные ограничения это реальная головная боль.\n\nЯ сам видел, как люди теряли доступ к счетам в марте 2022-го. Мне кажется, я бы тоже паниковал.\n\nДавай я честно расскажу, что мы можем сделать прямо сейчас для вывода твоих средств.\n\nПредлагаю пообщаться голосом – так будет проще.\n\nС заботой о твоих средствах,\nДмитрий"
+            }
+        ];
+
+        // Letter generation templates
+        const templates = {
+            greetings: [
+                "Здравствуйте, [name]",
+                "Добрый день, [name]",
+                "[name], привет",
+                "Приветствую, [name]"
+            ],
+            empathy: {
+                sanctions: [
+                    "Понимаю, почему ты так думаешь – санкции действительно усложнили всё",
+                    "Прочувствую твою ситуацию. Санкционные ограничения – это реальная головная боль",
+                    "Понимаю твоё беспокойство насчёт санкций. Я сам был бы обеспокоен на твоём месте"
+                ],
+                withdrawal: [
+                    "Понимаю твоё беспокойство насчёт средств. Я сам был бы на твоём месте не меньше обеспокоен",
+                    "Прочувствую, когда речь о своих кровных. Мне кажется, я бы тоже нервничал",
+                    "Понимаю, почему ты переживаешь за свои деньги. Я сам был в похожей ситуации"
+                ],
+                chargeback: [
+                    "Понимаю, почему ты так думаешь после этой истории с возвратом",
+                    "Честно говоря, я сам видел такие ситуации с chargeback",
+                    "Прочувствую твоё возмущение из-за возврата средств"
+                ],
+                distrust: [
+                    "Понимаю твои сомнения. Между нами, доверие сейчас – дефицитный товар",
+                    "Прочувствую твоё недоверие. Я бы на твоём месте тоже задавал вопросы",
+                    "Понимаю скептицизм. Честно говоря, я сам был бы осторожен"
+                ]
+            },
+            personal: [
+                "Я сам проходил через похожее",
+                "Мне кажется, это как в 2014-м с Крымом – тогда тоже все платежи встали",
+                "Честно говоря, между нами, я видел десятки таких кейсов",
+                "Помню, как в начале СВО все биржи посыпались – прочувствую",
+                "Я сам был в похожей ситуации в марте 2022-го",
+                "Между нами, я понимаю твою позицию – сам через это проходил"
+            ],
+            solutions: [
+                "Давай я честно расскажу, что мы можем сделать",
+                "Между нами, есть несколько путей",
+                "Я сам разберусь с этим вопросом лично",
+                "Мне кажется, нам стоит попробовать через альтернативные каналы",
+                "Честно говоря, я поработаю над этим сегодня же",
+                "Я сам займусь этим и верну тебе средства через проверенный канал"
+            ],
+            conversational: [
+                "честно говоря, между нами",
+                "прочувствую твою позицию",
+                "я сам поработаю над этим",
+                "мне кажется, я понимаю",
+                "между нами говоря"
+            ],
+            meetings: [
+                "Может созвонимся сегодня вечером? Я объясню детали",
+                "Давай встретимся в Zoom, если удобно – покажу варианты",
+                "Если хочешь, могу завтра в обед созвониться и всё разложить по полочкам",
+                "Предлагаю пообщаться голосом – так будет проще",
+                "Может созвонимся? Я всё объясню подробно"
+            ],
+            signatures: [
+                "С уважением и пониманием ситуации,\nАлександр",
+                "С заботой о твоих средствах,\nДмитрий",
+                "Всегда на связи,\nСергей",
+                "С искренним желанием помочь,\nИгорь",
+                "С пониманием и готовностью помочь,\nМихаил"
+            ]
+        };
+
+        // Utility functions
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function detectKeywords(text) {
+            const lowerText = text.toLowerCase();
+            const keywords = {
+                sanctions: ['санкц', 'ограничени', 'блокир'],
+                withdrawal: ['вывод', 'деньги', 'средств', 'кровн'],
+                chargeback: ['chargeback', 'чарджбэк', 'возврат', 'оспар'],
+                distrust: ['недовери', 'обман', 'мошенн', 'подозрен']
+            };
+
+            for (const [category, words] of Object.entries(keywords)) {
+                if (words.some(word => lowerText.includes(word))) {
+                    return category;
+                }
+            }
+            return 'withdrawal'; // default
+        }
+
+        // Main letter generation function
+        function generateLetter(name, issue) {
+            if (!name || !issue) return "";
+
+            // Detect context from issue
+            const context = detectKeywords(issue);
+
+            // Build letter parts
+            const greeting = getRandomItem(templates.greetings).replace('[name]', name);
+            const empathy = getRandomItem(templates.empathy[context]);
+            const personal = getRandomItem(templates.personal);
+            const conversational = getRandomItem(templates.conversational);
+            const solution = getRandomItem(templates.solutions);
+            const meeting = getRandomItem(templates.meetings);
+            const signature = getRandomItem(templates.signatures);
+
+            // Combine with proper formatting
+            const letter = `${greeting},\n\n${empathy}. ${personal}. ${conversational.charAt(0).toUpperCase() + conversational.slice(1)}.\n\n${solution}. Мне кажется, это лучший путь в твоей ситуации.\n\n${meeting}\n\n${signature}`;
+
+            return letter;
+        }
+
+        // Examples rotation
+        let currentExampleIndex = 0;
+        function displayExamples() {
+            const examplesSection = document.getElementById('examplesSection');
+            examplesSection.innerHTML = '';
+
+            examples.forEach((example, index) => {
+                const exampleDiv = document.createElement('div');
+                exampleDiv.className = `example-item ${index === 0 ? 'active' : ''}`;
+                exampleDiv.innerHTML = `
+                    <div class="example-header">
+                        <div class="example-name">${example.name}</div>
+                        <div class="example-badge">Пример ${index + 1}</div>
+                    </div>
+                    <div class="example-issue"><strong>Проблема:</strong> ${example.issue}</div>
+                    <div class="example-preview">${example.preview}</div>
+                `;
+                examplesSection.appendChild(exampleDiv);
+            });
+        }
+
+        function rotateExamples() {
+            const allExamples = document.querySelectorAll('.example-item');
+            allExamples[currentExampleIndex].classList.remove('active');
+            
+            currentExampleIndex = (currentExampleIndex + 1) % examples.length;
+            
+            allExamples[currentExampleIndex].classList.add('active');
+        }
+
+        // Live preview functionality
+        function updateLivePreview() {
+            const name = document.getElementById('clientName').value.trim();
+            const issue = document.getElementById('clientIssue').value.trim();
+            const preview = document.getElementById('livePreview');
+            const copyBtn = document.getElementById('copyBtn');
+
+            if (name && issue) {
+                const letter = generateLetter(name, issue);
+                preview.textContent = letter;
+                preview.classList.remove('empty');
+                copyBtn.style.display = 'block';
+            } else {
+                preview.textContent = 'Начните вводить данные для предварительного просмотра...';
+                preview.classList.add('empty');
+                copyBtn.style.display = 'none';
+            }
+        }
+
+        // Character counter
+        function updateCharCounter() {
+            const issue = document.getElementById('clientIssue').value;
+            document.getElementById('charCounter').textContent = `${issue.length} символов`;
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const preview = document.getElementById('livePreview');
+            const text = preview.textContent;
+            
+            // Create temporary textarea for copying
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ Скопировано!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy:', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize examples
+            displayExamples();
+            setInterval(rotateExamples, 5000);
+
+            // Form inputs
+            document.getElementById('clientName').addEventListener('input', updateLivePreview);
+            document.getElementById('clientIssue').addEventListener('input', () => {
+                updateLivePreview();
+                updateCharCounter();
+            });
+
+            // Form submission
+            document.getElementById('letterForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                updateLivePreview();
+                // Scroll to preview
+                document.getElementById('livePreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            // Copy button
+            document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+        });
+    </script>
+</body>
+</html>
